@@ -1,15 +1,15 @@
 class Leanhop < Formula
-  desc "Trace coding agent turns, token usage and corrections in an offline dashboard"
+  desc "Review coding iterations, token use and changes against delivered code"
   homepage "https://github.com/isarwarfp/leanhop"
-  version "0.1.0"
+  version "0.2.0"
   license "Apache-2.0"
 
   if OS.mac? && Hardware::CPU.arm?
     url "https://github.com/isarwarfp/leanhop/releases/download/v#{version}/leanhop-aarch64-macos.tar.gz"
-    sha256 "71c57dd13e712b83384966a2a5a3176c20321fc4849ae99c34fe86e05c1207b4"
+    sha256 "e47c8e461e49cc6185982ef01e5b982e68a42b122d2ede3093162cd7f99df8e6"
   else
     url "https://github.com/isarwarfp/leanhop/archive/refs/tags/v#{version}.tar.gz"
-    sha256 "1675d4bbaf8e17de84eaa0ed8171d0177bf14618f8a41a34013b3a35fd0b36e4"
+    sha256 "a9249361d2ce8c3d9394ef3bd4d59f44773c255b2a5a1b735798f22d8b78290e"
     depends_on "rust" => :build
   end
 
@@ -23,11 +23,10 @@ class Leanhop < Formula
 
   test do
     assert_match version.to_s, shell_output("#{bin}/leanhop --version")
-    system bin/"leanhop", "demo", "-o", "demo.html"
+    system bin/"leanhop", "report", "--demo", "-o", "demo.html"
     assert_match "Synthetic demo", (testpath/"demo.html").read
-    (testpath/"run.jsonl").write <<~JSON
-      {"type":"turn.completed","usage":{"input_tokens":60,"output_tokens":5}}
-    JSON
-    assert_match "65 workflow", shell_output("#{bin}/leanhop analyze --agent codex run.jsonl")
+    assert_match "leading zeros", shell_output("#{bin}/leanhop assist --demo < /dev/null")
+    prompt = "Export suppliers as JSON only."
+    assert_equal prompt, pipe_output("#{bin}/leanhop assist --demo --format prompt", prompt, 0)
   end
 end
